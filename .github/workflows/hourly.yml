@@ -11,6 +11,8 @@ on:
   push:
     paths:
       - "scripts/fetch-data.mjs"
+      - "scripts/http.mjs"
+      - "src/weather.js"
       - "config.js"
       - ".github/workflows/hourly.yml"
 

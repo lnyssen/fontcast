@@ -58,3 +58,9 @@
 ## 2026-11-14 · Poster number and home links
 - Posters are numbered from the first day: 2026-11-14 is No. 001 (`config.firstDay`), no longer the day of the year.
 - The home page shows two links under the poster: Archive and Data. The data page links back to both.
+
+## 2026-12-02 · Rain unit fixed, archive catches up
+- Verified: Open-Meteo's `current.precipitation` is the sum of the last 15 minutes (`interval` = 900 s), not of an hour. `src/weather.js` now turns it into mm per hour, the unit of `ranges.rain` and of the rain words (0.5 and 4 mm/h). MET Norway already gave mm per hour. Unit shown in the data: "mm/h".
+- GitHub started the archive job so late that it often ran "before noon" in Brussels and stopped: 2026-11-30, 2026-12-01 and 2026-12-02 were missing.
+- `scripts/snapshot.mjs` now makes each poster from the noon values of that day (Open-Meteo hourly, IRCEL-CELINE hourly mean, CAMS fallback), so the start time no longer matters. Every run archives all missing days since `config.firstDay` (at most 10 per run). The workflow starts every hour at :47.
+- Past days with no noon weather are skipped and retried at the next run; for today only, it falls back to `data/latest.json` as before.

@@ -1,24 +1,28 @@
-# Every day at noon (Brussels time): freeze the poster into archive/YYYY/.
-# GitHub's clock is UTC and its scheduled runs are often hours late or skipped,
-# so it starts every hour from 10:30 to 22:30 UTC; the first run at or after
-# noon in Brussels archives the day, the later ones find it done and stop.
-# On any other branch it is a test run: it forces a snapshot, nothing is saved,
-# and the PNG can be downloaded from the run page ("Artifacts").
+# Every day: freeze the noon poster into archive/YYYY/.
+# The poster is made from the weather and air AT NOON (not "now"), so the time
+# the job starts does not matter. GitHub's scheduled runs are often hours late
+# or skipped, so it starts every hour; each run archives every missing day since
+# the first one (today too, once it is past noon in Brussels), the others stop
+# at once. On any other branch it is a test run: it makes the missing days and
+# today, nothing is saved, and the PNGs can be downloaded from the run page
+# ("Artifacts").
 
 name: Daily archive
 
 on:
   schedule:
-    - cron: "30 10-22 * * *"
+    - cron: "47 * * * *"   # every hour, off the busy top of the hour
   workflow_dispatch:
     inputs:
       force:
-        description: "Archive now, even if it is not noon (overwrites today)"
+        description: "Also re-do today (overwrites it; before noon it uses the latest data)"
         type: boolean
         default: false
   push:
     paths:
       - "scripts/snapshot.mjs"
+      - "scripts/http.mjs"
+      - "src/weather.js"
       - ".github/workflows/daily-archive.yml"
 
 permissions:
@@ -37,26 +41,19 @@ jobs:
         with:
           ref: ${{ github.ref }}
 
-      # Today already archived (or still morning in Brussels)? Then stop here,
-      # without fetching or saving anything.
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      # Every day archived up to now? Then stop here, without downloading anything.
       - name: Anything to do?
         id: todo
         run: |
-          day=$(TZ=Europe/Brussels date +%F); hour=$(TZ=Europe/Brussels date +%-H)
           if [ "${{ github.ref }}" != "refs/heads/main" ] || [ "${{ inputs.force }}" = "true" ]; then
             echo "go=true" >> "$GITHUB_OUTPUT"
-          elif [ -f "archive/${day:0:4}/$day.svg" ]; then
-            echo "$day is already archived."; echo "go=false" >> "$GITHUB_OUTPUT"
-          elif [ "$hour" -lt 12 ]; then
-            echo "It is ${hour}h in Brussels, before noon."; echo "go=false" >> "$GITHUB_OUTPUT"
           else
-            echo "go=true" >> "$GITHUB_OUTPUT"
+            node scripts/snapshot.mjs --check
           fi
-
-      - uses: actions/setup-node@v4
-        if: steps.todo.outputs.go == 'true'
-        with:
-          node-version: 22
 
       - name: Install the PNG converter
         if: steps.todo.outputs.go == 'true'
@@ -67,6 +64,7 @@ jobs:
         run: node scripts/fetch-data.mjs
 
       - name: Snapshot
+        id: snap
         if: steps.todo.outputs.go == 'true'
         run: |
           if [ "${{ github.ref }}" != "refs/heads/main" ] || [ "${{ inputs.force }}" = "true" ]; then
@@ -100,7 +98,7 @@ jobs:
               echo "Nothing new."
               exit 0
             fi
-            git commit -m "archive: $(TZ=Europe/Brussels date +'%Y-%m-%d')"
+            git commit -m "archive: ${{ steps.snap.outputs.days }}"
             if git push origin HEAD:main; then exit 0; fi
             sleep 5
           done
