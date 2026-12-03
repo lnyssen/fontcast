@@ -1,5 +1,32 @@
 [
   {
+    "date": "2026-12-02",
+    "svg": "archive/2026/2026-12-02.svg",
+    "png": "archive/2026/2026-12-02.png",
+    "temperature": 9,
+    "humidity": 83,
+    "precipitation": 0,
+    "pm25": 7.183
+  },
+  {
+    "date": "2026-12-01",
+    "svg": "archive/2026/2026-12-01.svg",
+    "png": "archive/2026/2026-12-01.png",
+    "temperature": 6,
+    "humidity": 76,
+    "precipitation": 0,
+    "pm25": 3.84
+  },
+  {
+    "date": "2026-11-30",
+    "svg": "archive/2026/2026-11-30.svg",
+    "png": "archive/2026/2026-11-30.png",
+    "temperature": 6,
+    "humidity": 92,
+    "precipitation": 0,
+    "pm25": 5.03
+  },
+  {
     "date": "2026-11-29",
     "svg": "archive/2026/2026-11-29.svg",
     "png": "archive/2026/2026-11-29.png",
