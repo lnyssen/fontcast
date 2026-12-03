@@ -46,6 +46,12 @@ export async function openMeteo(config, getJSON, now = new Date()) {
   const sunset = data.daily?.sunset?.[0];
   if (!sunrise || !sunset) throw new Error("Open-Meteo did not return sunrise/sunset");
 
+  // "current" precipitation is the sum of the last `interval` seconds (15 minutes),
+  // not of an hour (https://open-meteo.com/en/docs). Turn it into mm per hour, the
+  // unit the poster's ranges and words expect (and what MET Norway gives).
+  const interval = data.current?.interval || 900;
+  values.precipitation = Math.round((values.precipitation * 3600) / interval * 100) / 100;
+
   const offset = data.utc_offset_seconds ?? 0;
   return {
     source: "Open-Meteo",
@@ -53,14 +59,53 @@ export async function openMeteo(config, getJSON, now = new Date()) {
     measuredAt: localToUTC(data.current.time, offset),
     fetchedAt: now.toISOString(),
     values,
-    units: Object.fromEntries(current.map((n) => [n, data.current_units?.[n] ?? ""])),
+    units: { ...Object.fromEntries(current.map((n) => [n, data.current_units?.[n] ?? ""])), precipitation: "mm/h" },
+    sunrise: localToUTC(sunrise, offset),
+    sunset: localToUTC(sunset, offset),
+  };
+}
+
+// The weather at a given hour of a given day (Brussels date), from Open-Meteo's
+// hourly values. Used by the daily archive, so that a poster is always made from
+// the noon weather, even when GitHub starts the job hours late.
+// Hourly precipitation is the sum of the preceding hour: already mm per hour.
+export async function openMeteoAt(config, getJSON, ymd, hour = 12, now = new Date()) {
+  const { url, current, daily, attribution } = config.weather;
+  const { latitude, longitude, timezone } = config.place;
+  const params = new URLSearchParams({
+    latitude, longitude, timezone,
+    hourly: current.join(","),
+    daily: daily.join(","),
+    start_date: ymd, end_date: ymd,
+  });
+  const data = await getJSON(`${url}?${params}`);
+  const at = `${ymd}T${String(hour).padStart(2, "0")}:00`;
+  const i = data.hourly?.time?.indexOf(at) ?? -1;
+  if (i < 0) throw new Error(`Open-Meteo has no hourly values for ${at}`);
+  const values = {};
+  for (const name of current) {
+    const v = data.hourly?.[name]?.[i];
+    if (!isNumber(v)) throw new Error(`Open-Meteo did not return "${name}" for ${at} (got ${JSON.stringify(v)})`);
+    values[name] = v;
+  }
+  const sunrise = data.daily?.sunrise?.[0];
+  const sunset = data.daily?.sunset?.[0];
+  if (!sunrise || !sunset) throw new Error(`Open-Meteo did not return sunrise/sunset for ${ymd}`);
+  const offset = data.utc_offset_seconds ?? 0;
+  return {
+    source: "Open-Meteo",
+    attribution,
+    measuredAt: localToUTC(at, offset),
+    fetchedAt: now.toISOString(),
+    values,
+    units: { ...Object.fromEntries(current.map((n) => [n, data.hourly_units?.[n] ?? ""])), precipitation: "mm/h" },
     sunrise: localToUTC(sunrise, offset),
     sunset: localToUTC(sunset, offset),
   };
 }
 
 // "+01:00": the offset of the time zone on that date
-function offsetOf(date, timezone) {
+export function offsetOf(date, timezone) {
   const name = new Intl.DateTimeFormat("en-US", { timeZone: timezone, timeZoneName: "longOffset" })
     .formatToParts(date).find((p) => p.type === "timeZoneName").value; // "GMT+01:00"
   return name === "GMT" ? "+00:00" : name.slice(3);
@@ -101,7 +146,7 @@ export async function metNorway(config, getJSON, now = new Date()) {
     measuredAt: new Date(step.time).toISOString(),
     fetchedAt: now.toISOString(),
     values,
-    units: { temperature_2m: "°C", relative_humidity_2m: "%", precipitation: "mm", wind_speed_10m: "km/h", wind_direction_10m: "°", cloud_cover: "%", pressure_msl: "hPa", is_day: "" },
+    units: { temperature_2m: "°C", relative_humidity_2m: "%", precipitation: "mm/h", wind_speed_10m: "km/h", wind_direction_10m: "°", cloud_cover: "%", pressure_msl: "hPa", is_day: "" },
     sunrise: new Date(sunrise).toISOString(),
     sunset: new Date(sunset).toISOString(),
   };
