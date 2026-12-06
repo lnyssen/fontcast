@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-05T19:21:11.920Z",
+  "generatedAt": "2026-12-06T01:45:09.160Z",
   "place": {
     "name": "Brussels",
     "latitude": 50.8467,
@@ -9,16 +9,16 @@
   "weather": {
     "source": "Open-Meteo",
     "attribution": "Weather data by Open-Meteo.com (CC BY 4.0)",
-    "measuredAt": "2026-12-05T19:15:00.000Z",
-    "fetchedAt": "2026-12-05T19:21:11.920Z",
+    "measuredAt": "2026-12-06T01:45:00.000Z",
+    "fetchedAt": "2026-12-06T01:45:09.160Z",
     "values": {
-      "temperature_2m": 3.5,
-      "relative_humidity_2m": 77,
+      "temperature_2m": 4.6,
+      "relative_humidity_2m": 84,
       "precipitation": 0,
-      "wind_speed_10m": 6.1,
-      "wind_direction_10m": 69,
-      "cloud_cover": 85,
-      "pressure_msl": 1037.2,
+      "wind_speed_10m": 6.5,
+      "wind_direction_10m": 46,
+      "cloud_cover": 100,
+      "pressure_msl": 1039.1,
       "is_day": 0
     },
     "units": {
@@ -31,19 +31,17 @@
       "pressure_msl": "hPa",
       "is_day": ""
     },
-    "sunrise": "2026-12-05T07:28:00.000Z",
-    "sunset": "2026-12-05T15:38:00.000Z"
+    "sunrise": "2026-12-06T07:29:00.000Z",
+    "sunset": "2026-12-06T15:37:00.000Z"
   },
   "air": {
-    "source": "Open-Meteo (CAMS)",
-    "attribution": "Air quality: Open-Meteo.com, CAMS European air quality forecast (CC BY 4.0)",
-    "station": "model forecast, no station",
-    "pm2_5": 29.7,
-    "unit": "μg/m³",
-    "measuredAt": "2026-12-05T19:00:00.000Z",
-    "fetchedAt": "2026-12-05T19:21:11.920Z"
+    "source": "IRCEL-CELINE",
+    "attribution": "Air quality: IRCEL-CELINE (CC BY 4.0)",
+    "station": "41REG1 Brussels (Bd du Régent)",
+    "pm2_5": 15.381,
+    "unit": "µg/m³",
+    "measuredAt": "2026-12-06T01:00:00.000Z",
+    "fetchedAt": "2026-12-06T01:45:09.160Z"
   },
-  "problems": [
-    "IRCEL-CELINE unavailable, used fallback: IRCEL-CELINE latest value is 4.4 h old (limit 3 h)"
-  ]
+  "problems": []
 }
