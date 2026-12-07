@@ -33,13 +33,19 @@ export function weatherFrom(data, now, timezone) {
 
 // Text at the bottom right: when the data was updated and where it comes from.
 // If it is too old, say so discreetly (the poster keeps the last known sky).
+// The two sources age separately, so they are told apart: the weather gives the
+// poster its time, and the air is named only when it has fallen behind. Saying
+// "not updated since" because of a lagging PM2.5 reading would call a live
+// poster old.
 export function footerFrom(data, now, timezone, staleAfterHours) {
-  const times = [data.weather?.fetchedAt, data.air?.fetchedAt].filter(Boolean).sort();
-  const oldest = times[0] || data.generatedAt;
-  const hours = (now - new Date(oldest)) / 3600000;
+  const hoursOld = (iso) => (iso ? (now - new Date(iso)) / 3600000 : Infinity);
+  const weatherAt = data.weather?.fetchedAt || data.generatedAt;
+  const airAt = data.air?.fetchedAt;
   const sources = [data.weather?.source || "Open-Meteo", data.air?.source === "IRCEL-CELINE" ? "IRCEL-CELINE" : "CAMS via Open-Meteo"].join(", ");
-  const when = hours > staleAfterHours
-    ? `last data ${clock(oldest, timezone)}, not updated since`
-    : `updated ${clock(oldest, timezone)}`;
-  return `${when} · data ${sources}`;
+
+  if (hoursOld(weatherAt) > staleAfterHours) {
+    return `last data ${clock(weatherAt, timezone)}, not updated since · data ${sources}`;
+  }
+  const air = airAt && hoursOld(airAt) > staleAfterHours ? ` · air ${clock(airAt, timezone)}` : "";
+  return `updated ${clock(weatherAt, timezone)}${air} · data ${sources}`;
 }

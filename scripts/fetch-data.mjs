@@ -16,23 +16,12 @@
 import { readFile, writeFile, mkdir } from "node:fs/promises";
 import config from "../config.js";
 import { openMeteo, metNorway } from "../src/weather.js";
+import { airQuality } from "../src/air.js";
 import { getJSON } from "./http.mjs";
 
 const OUT = new URL("../data/latest.json", import.meta.url);
 const now = new Date();
 const problems = [];
-
-// ---------- small helpers ----------
-
-const isNumber = (v) => typeof v === "number" && Number.isFinite(v);
-const hoursSince = (iso) => (now - new Date(iso)) / 3600000;
-
-// Open-Meteo gives local times without an offset ("2026-11-14T11:00")
-// plus the offset in seconds. Turn that into a proper UTC timestamp.
-function localToUTC(local, offsetSeconds) {
-  const asIfUTC = new Date(local + "Z").getTime();
-  return new Date(asIfUTC - offsetSeconds * 1000).toISOString();
-}
 
 // ---------- 1. weather ----------
 // Open-Meteo first. GitHub's machines are shared, and Open-Meteo sometimes
@@ -50,59 +39,10 @@ async function fetchWeather() {
 }
 
 // ---------- 2. air quality ----------
+// The station first, the model as a fallback: both live in src/air.js, so the
+// live page in the browser reads the air exactly the way this job does.
 
-// First choice: the measured value at the IRCEL-CELINE station.
-async function fetchIrcel() {
-  const { url, station, maxAgeHours, attribution } = config.air;
-  const data = await getJSON(url);
-  const last = data.lastValue;
-  if (!last || !isNumber(last.value) || !isNumber(last.timestamp)) {
-    throw new Error("IRCEL-CELINE returned no usable lastValue");
-  }
-  const measuredAt = new Date(last.timestamp).toISOString();
-  const age = hoursSince(measuredAt);
-  if (age > maxAgeHours) {
-    throw new Error(`IRCEL-CELINE latest value is ${age.toFixed(1)} h old (limit ${maxAgeHours} h)`);
-  }
-  if (last.value < 0) throw new Error(`IRCEL-CELINE value is negative (${last.value})`);
-  return {
-    source: "IRCEL-CELINE",
-    attribution,
-    station,
-    pm2_5: last.value,
-    unit: data.uom || "µg/m³",
-    measuredAt,
-    fetchedAt: now.toISOString(),
-  };
-}
-
-// Fallback: the CAMS model value served by Open-Meteo.
-async function fetchAirFallback() {
-  const { url, attribution } = config.airFallback;
-  const { latitude, longitude, timezone } = config.place;
-  const params = new URLSearchParams({ latitude, longitude, timezone, current: "pm2_5" });
-  const data = await getJSON(`${url}?${params}`);
-  const v = data.current?.pm2_5;
-  if (!isNumber(v)) throw new Error(`Open-Meteo air quality did not return "pm2_5" (got ${JSON.stringify(v)})`);
-  return {
-    source: "Open-Meteo (CAMS)",
-    attribution,
-    station: "model forecast, no station",
-    pm2_5: v,
-    unit: data.current_units?.pm2_5 || "µg/m³",
-    measuredAt: localToUTC(data.current.time, data.utc_offset_seconds ?? 0),
-    fetchedAt: now.toISOString(),
-  };
-}
-
-async function fetchAir() {
-  try {
-    return await fetchIrcel();
-  } catch (err) {
-    problems.push(`IRCEL-CELINE unavailable, used fallback: ${err.message}`);
-    return await fetchAirFallback();
-  }
-}
+const fetchAir = () => airQuality(config, getJSON, now, (p) => problems.push(p));
 
 // ---------- 3. put it together ----------
 

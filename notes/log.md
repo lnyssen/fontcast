@@ -64,3 +64,11 @@
 - GitHub started the archive job so late that it often ran "before noon" in Brussels and stopped: 2026-11-30, 2026-12-01 and 2026-12-02 were missing.
 - `scripts/snapshot.mjs` now makes each poster from the noon values of that day (Open-Meteo hourly, IRCEL-CELINE hourly mean, CAMS fallback), so the start time no longer matters. Every run archives all missing days since `config.firstDay` (at most 10 per run). The workflow starts every hour at :47.
 - Past days with no noon weather are skipped and retried at the next run; for today only, it falls back to `data/latest.json` as before.
+
+## 2026-12-06 · The air refreshes in the browser too
+- Found out what was really stale. GitHub's "hourly" job runs 1 to 3 times a day, not 24 (counted in the commits: 2 on 4 Dec, 3 on 5 Dec, 2 on 6 Dec). The weather was already fine: since phase 2 the page asks Open-Meteo again from the browser when the file is over an hour old. The PM2.5 had no such refresh, so it was the only old value on the poster.
+- `src/air.js`: the two air sources (IRCEL-CELINE station, then CAMS via Open-Meteo) moved out of `scripts/fetch-data.mjs` into a shared module, exactly like `src/weather.js`. The job and the page now read the air the same way. The job lost 57 lines and behaves as before.
+- `index.html`: the air is refreshed in the browser like the weather, over an hour old. Checked that both sources answer a browser directly (CORS): IRCEL-CELINE and Open-Meteo both do.
+- `src/live.js`: the footer used to take the *oldest* of the two sources, so a lagging PM2.5 made a live poster say "not updated since". The weather now gives the poster its time, and the air is named only when it has fallen behind: "updated 18:56 · air 13:40 · data …". Checked on five cases, missing air included.
+- `debug.html` still shows the file the job saved (that is its job), but it no longer claims the file is refreshed every hour, and it says the poster can be newer than the page.
+- Not changed: the hourly job and the archive. The archive already builds each poster from that day's noon values, so GitHub's delays do not reach it (23 days since 14 Nov, no gaps).
