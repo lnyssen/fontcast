@@ -65,19 +65,23 @@ const $ = (s) => document.querySelector(s);
 const tz = config.place.timezone;
 const simulate = new URLSearchParams(location.search).has("simulate");
 
-// Read the latest data. Never throws: returns null if there is none yet.
-// GitHub's "hourly" job is in fact often hours late, so anything in the file
-// older than an hour is asked again from this browser: the weather from
-// Open-Meteo, the fine particles from IRCEL-CELINE (both answer browsers
-// directly). If a source says no, we simply keep what the file had.
-// Only this page does that: the archive keeps the data saved in the repository.
-async function loadData() {
-  let data = null;
+// The data saved by the hourly job. Same server as this page, so it answers
+// at once: the poster is drawn from it before anything else is asked for.
+// Never throws: returns null if there is no file yet.
+async function savedData() {
   try {
     const res = await fetch("data/latest.json", { cache: "no-store" });
-    data = res.ok ? await res.json() : null;
-  } catch {}
+    return res.ok ? await res.json() : null;
+  } catch { return null; }
+}
 
+// GitHub's "hourly" job is in fact often hours late, so anything older than an
+// hour is asked again from this browser: the weather from Open-Meteo, the fine
+// particles from IRCEL-CELINE (both answer browsers directly). If a source says
+// no, we keep what we had. This takes a second or two, which is why the poster
+// is already on screen by then. Only this page does it: the archive keeps the
+// data saved in the repository.
+async function refreshed(data) {
   const getJSON = async (url) => {
     const r = await fetch(url, { signal: AbortSignal.timeout(15000) });
     if (!r.ok) throw new Error("HTTP " + r.status);
@@ -100,16 +104,24 @@ async function loadData() {
 async function live() {
   $("#root").innerHTML = `<div class="live"><div id="poster"></div>` +
     `<nav><a href="archive.html">Archive</a><a href="debug.html">Data</a></nav></div>`;
-  let data = await loadData();
+  let data = await savedData();
   const draw = () => {
     const now = new Date();
     const W = data ? weatherFrom(data, now, tz) : { ...PRESETS[0].v, hour: hourIn(now, tz), sunrise: 8, sunset: 16.8 };
     const footer = data ? footerFrom(data, now, tz, config.staleAfterHours) : "no live data yet";
     $("#poster").innerHTML = poster(W, { lines: config.text, ranges: config.ranges, firstDay: config.firstDay, date: now, timezone: tz, footer });
   };
-  draw();
-  setInterval(draw, 60 * 1000);                                         // the sky moves with the clock
-  setInterval(async () => { data = (await loadData()) || data; draw(); }, 10 * 60 * 1000); // new data
+  draw();                                   // the poster is on screen straight away
+
+  // Then catch up with the live values and draw again, a second or two later.
+  const catchUp = async () => { data = await refreshed(data); draw(); };
+  catchUp();
+
+  setInterval(draw, 60 * 1000);             // the sky moves with the clock
+  setInterval(async () => {                 // new data: the file first, then the sources
+    data = (await savedData()) || data;
+    await catchUp();
+  }, 10 * 60 * 1000);
 }
 
 // ================= SIMULATE MODE (?simulate) =================
@@ -157,7 +169,7 @@ async function sim() {
   </aside>
   <main><div id="poster"></div></main></div>`;
 
-  const data = await loadData();
+  const data = await refreshed(await savedData());
   const liveW = data ? weatherFrom(data, new Date(), tz) : null;
   const P = { ...PRESETS[0].v, sunrise: liveW?.sunrise ?? 8, sunset: liveW?.sunset ?? 16.8 };
   P.hour = Math.round(hourIn(new Date(), tz) * 4) / 4;
