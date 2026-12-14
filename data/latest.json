@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-14T15:46:56.153Z",
+  "generatedAt": "2026-12-14T18:00:37.625Z",
   "place": {
     "name": "Brussels",
     "latitude": 50.8467,
@@ -9,16 +9,16 @@
   "weather": {
     "source": "Open-Meteo",
     "attribution": "Weather data by Open-Meteo.com (CC BY 4.0)",
-    "measuredAt": "2026-12-14T15:45:00.000Z",
-    "fetchedAt": "2026-12-14T15:46:56.153Z",
+    "measuredAt": "2026-12-14T18:00:00.000Z",
+    "fetchedAt": "2026-12-14T18:00:37.625Z",
     "values": {
-      "temperature_2m": 9.3,
-      "relative_humidity_2m": 88,
+      "temperature_2m": 9.7,
+      "relative_humidity_2m": 92,
       "precipitation": 0,
-      "wind_speed_10m": 19.1,
-      "wind_direction_10m": 219,
+      "wind_speed_10m": 21.6,
+      "wind_direction_10m": 218,
       "cloud_cover": 100,
-      "pressure_msl": 1022.3,
+      "pressure_msl": 1022.8,
       "is_day": 0
     },
     "units": {
@@ -35,15 +35,13 @@
     "sunset": "2026-12-14T15:36:00.000Z"
   },
   "air": {
-    "source": "Open-Meteo (CAMS)",
-    "attribution": "Air quality: Open-Meteo.com, CAMS European air quality forecast (CC BY 4.0)",
-    "station": "model forecast, no station",
-    "pm2_5": 0,
-    "unit": "μg/m³",
-    "measuredAt": "2026-12-14T15:00:00.000Z",
-    "fetchedAt": "2026-12-14T15:46:56.153Z"
+    "source": "IRCEL-CELINE",
+    "attribution": "Air quality: IRCEL-CELINE (CC BY 4.0)",
+    "station": "41REG1 Brussels (Bd du Régent)",
+    "pm2_5": 4.481,
+    "unit": "µg/m³",
+    "measuredAt": "2026-12-14T16:00:00.000Z",
+    "fetchedAt": "2026-12-14T18:00:37.625Z"
   },
-  "problems": [
-    "IRCEL-CELINE unavailable, used fallback: IRCEL-CELINE latest value is 4.8 h old (limit 3 h)"
-  ]
+  "problems": []
 }
