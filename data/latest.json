@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-15T12:46:53.332Z",
+  "generatedAt": "2026-12-15T14:28:13.768Z",
   "place": {
     "name": "Brussels",
     "latitude": 50.8467,
@@ -7,18 +7,18 @@
     "timezone": "Europe/Brussels"
   },
   "weather": {
-    "source": "MET Norway",
-    "attribution": "Weather data by MET Norway (CC BY 4.0)",
-    "measuredAt": "2026-12-15T12:00:00.000Z",
-    "fetchedAt": "2026-12-15T12:46:53.332Z",
+    "source": "Open-Meteo",
+    "attribution": "Weather data by Open-Meteo.com (CC BY 4.0)",
+    "measuredAt": "2026-12-15T14:15:00.000Z",
+    "fetchedAt": "2026-12-15T14:28:13.768Z",
     "values": {
-      "temperature_2m": 10.9,
-      "relative_humidity_2m": 82.8,
+      "temperature_2m": 12,
+      "relative_humidity_2m": 82,
       "precipitation": 0,
-      "wind_speed_10m": 17.6,
-      "wind_direction_10m": 216.3,
-      "cloud_cover": 73.4,
-      "pressure_msl": 1026.5,
+      "wind_speed_10m": 16.9,
+      "wind_direction_10m": 214,
+      "cloud_cover": 100,
+      "pressure_msl": 1026.1,
       "is_day": 1
     },
     "units": {
@@ -38,12 +38,10 @@
     "source": "IRCEL-CELINE",
     "attribution": "Air quality: IRCEL-CELINE (CC BY 4.0)",
     "station": "41REG1 Brussels (Bd du Régent)",
-    "pm2_5": 5.305,
+    "pm2_5": 3.611,
     "unit": "µg/m³",
-    "measuredAt": "2026-12-15T12:00:00.000Z",
-    "fetchedAt": "2026-12-15T12:46:53.332Z"
+    "measuredAt": "2026-12-15T14:00:00.000Z",
+    "fetchedAt": "2026-12-15T14:28:13.768Z"
   },
-  "problems": [
-    "Open-Meteo unavailable, used MET Norway: HTTP 429: {\"error\":true,\"reason\":\"Daily API request limit exceeded. Please try again tomorrow.\"}, after 3 attempt(s)"
-  ]
+  "problems": []
 }
