@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-18T15:57:49.561Z",
+  "generatedAt": "2026-12-18T16:20:19.582Z",
   "place": {
     "name": "Brussels",
     "latitude": 50.8467,
@@ -9,15 +9,15 @@
   "weather": {
     "source": "Open-Meteo",
     "attribution": "Weather data by Open-Meteo.com (CC BY 4.0)",
-    "measuredAt": "2026-12-18T15:45:00.000Z",
-    "fetchedAt": "2026-12-18T15:57:49.561Z",
+    "measuredAt": "2026-12-18T16:15:00.000Z",
+    "fetchedAt": "2026-12-18T16:20:19.582Z",
     "values": {
-      "temperature_2m": 10.6,
-      "relative_humidity_2m": 78,
+      "temperature_2m": 10.4,
+      "relative_humidity_2m": 79,
       "precipitation": 0,
-      "wind_speed_10m": 15.1,
-      "wind_direction_10m": 178,
-      "cloud_cover": 0,
+      "wind_speed_10m": 15.5,
+      "wind_direction_10m": 180,
+      "cloud_cover": 20,
       "pressure_msl": 997.1,
       "is_day": 0
     },
@@ -41,7 +41,7 @@
     "pm2_5": 2.191,
     "unit": "µg/m³",
     "measuredAt": "2026-12-18T15:00:00.000Z",
-    "fetchedAt": "2026-12-18T15:57:49.561Z"
+    "fetchedAt": "2026-12-18T16:20:19.582Z"
   },
   "problems": []
 }
