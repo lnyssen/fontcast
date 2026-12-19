@@ -1,0 +1,50 @@
+{
+  "generatedAt": "2026-12-19T13:37:37.311Z",
+  "at": "2026-12-19T11:00:00.000Z",
+  "place": {
+    "name": "Brussels",
+    "latitude": 50.8467,
+    "longitude": 4.3525,
+    "timezone": "Europe/Brussels"
+  },
+  "weather": {
+    "source": "Open-Meteo",
+    "attribution": "Weather data by Open-Meteo.com (CC BY 4.0)",
+    "measuredAt": "2026-12-19T11:00:00.000Z",
+    "fetchedAt": "2026-12-19T13:37:37.311Z",
+    "values": {
+      "temperature_2m": 9.2,
+      "relative_humidity_2m": 86,
+      "precipitation": 0.2,
+      "wind_speed_10m": 22,
+      "wind_direction_10m": 188,
+      "cloud_cover": 100,
+      "pressure_msl": 984.7,
+      "is_day": 1
+    },
+    "units": {
+      "temperature_2m": "°C",
+      "relative_humidity_2m": "%",
+      "precipitation": "mm/h",
+      "wind_speed_10m": "km/h",
+      "wind_direction_10m": "°",
+      "cloud_cover": "%",
+      "pressure_msl": "hPa",
+      "is_day": ""
+    },
+    "sunrise": "2026-12-19T07:41:00.000Z",
+    "sunset": "2026-12-19T15:38:00.000Z"
+  },
+  "air": {
+    "source": "Open-Meteo (CAMS)",
+    "attribution": "Air quality: Open-Meteo.com, CAMS European air quality forecast (CC BY 4.0)",
+    "station": "model forecast, no station",
+    "pm2_5": 1.4,
+    "unit": "µg/m³",
+    "measuredAt": "2026-12-19T11:00:00.000Z",
+    "fetchedAt": "2026-12-19T13:37:37.311Z"
+  },
+  "problems": [
+    "IRCEL-CELINE at noon unavailable, used fallback: no value around noon"
+  ]
+}
