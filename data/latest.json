@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-23T23:08:48.615Z",
+  "generatedAt": "2026-12-24T03:24:16.678Z",
   "place": {
     "name": "Brussels",
     "latitude": 50.8467,
@@ -9,16 +9,16 @@
   "weather": {
     "source": "Open-Meteo",
     "attribution": "Weather data by Open-Meteo.com (CC BY 4.0)",
-    "measuredAt": "2026-12-23T23:00:00.000Z",
-    "fetchedAt": "2026-12-23T23:08:48.615Z",
+    "measuredAt": "2026-12-24T03:15:00.000Z",
+    "fetchedAt": "2026-12-24T03:24:16.678Z",
     "values": {
-      "temperature_2m": 9.9,
-      "relative_humidity_2m": 92,
+      "temperature_2m": 10.4,
+      "relative_humidity_2m": 95,
       "precipitation": 0,
-      "wind_speed_10m": 22.7,
-      "wind_direction_10m": 231,
+      "wind_speed_10m": 20.5,
+      "wind_direction_10m": 237,
       "cloud_cover": 100,
-      "pressure_msl": 1020.3,
+      "pressure_msl": 1020.6,
       "is_day": 0
     },
     "units": {
@@ -38,10 +38,10 @@
     "source": "IRCEL-CELINE",
     "attribution": "Air quality: IRCEL-CELINE (CC BY 4.0)",
     "station": "41REG1 Brussels (Bd du Régent)",
-    "pm2_5": 16.435,
+    "pm2_5": 18.862,
     "unit": "µg/m³",
-    "measuredAt": "2026-12-23T22:00:00.000Z",
-    "fetchedAt": "2026-12-23T23:08:48.615Z"
+    "measuredAt": "2026-12-24T03:00:00.000Z",
+    "fetchedAt": "2026-12-24T03:24:16.678Z"
   },
   "problems": []
 }
