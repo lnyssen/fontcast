@@ -1,5 +1,14 @@
 [
   {
+    "date": "2027-01-01",
+    "svg": "archive/2027/2027-01-01.svg",
+    "png": "archive/2027/2027-01-01.png",
+    "temperature": 3.7,
+    "humidity": 88,
+    "precipitation": 2.8,
+    "pm25": 1.733
+  },
+  {
     "date": "2026-12-31",
     "svg": "archive/2026/2026-12-31.svg",
     "png": "archive/2026/2026-12-31.png",
